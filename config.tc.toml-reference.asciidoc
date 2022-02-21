@@ -1,0 +1,158 @@
+A basic config.tc.toml file looks like this:
+
+[source,toml]
+----
+package = "com.company.app"
+class = "GeneratedConfig"
+
+[port]
+type = "int"
+default = 8080
+----
+
+This generates the class `com.company.app.GeneratedConfig` with a single field, `port`, which is an integer. If no value is provided at runtime, the value `8080` is used.
+
+== Top-Level Options
+
+These options go at the top of the file and aren't scoped to any particular configuration key.
+
+|===
+|Option|Default Value|Note
+
+|package
+|_Required_
+|This is the Java package namespace that the class will be generated in.
+
+|class
+|_Required_
+|This is the name of the generated class.
+
+|description
+|_None_
+|This will be added as KDoc to the generated class.
+|===
+
+== Keys
+
+Each individual piece of configuration is called a `key`. You might have one for the port, another for the network interface, another for the log level, etc.
+
+They look like this:
+
+* `port`
+* `databasePort`
+* `enableDebugMode`
+
+and in your toml file, demarcate sections like this:
+
+[source,toml]
+----
+[port]
+# attributes for port
+
+[databasePort]
+# attributes for databasePort
+----
+
+Always prefer lower camel case (as shown above), as some components in TypedConfig need to convert these to another case (e.g. `databasePort` -> `DATABASE_PORT` when looking up environment variables).
+
+=== Nested Keys
+
+TOML syntax supports nested objects, just like JSON does. TypedConfig also supports this and will generate nested classes for use at runtime.
+
+To use nested objects in your keys, just prefix the key with another lower camel cased identifier followed by a dot, like this:
+
+[source,toml]
+----
+[database.port]
+type = "int"
+default = 5432
+----
+
+This will generate a class that you can then query like this:
+
+[source,kotlin]
+----
+val port = GeneratedConfig.default().database.port
+----
+
+=== Key Attributes
+
+Keys also have a number of attributes you can configure:
+
+|===
+|Attribute|Default Value|Note
+
+|type
+|_Required_
+|This indicates the type of the key and can have one of the following values: `int`, `str`, `duration`, `double`, `list<...>` (where the type inside is any one of the other primitive types, e.g. `list<str>`.)
+
+|default
+|_Optional_
+|If specified, this value will be used if no other value is available at runtime. Lists use `,` (comma) to delimit multiple values.
+
+|description
+|_Optional_
+|If specified, this will be attached as KDoc to the generated method.
+
+|required
+|`true`
+|If set to false, the generated type will be nullable, e.g. `Int?`. Only makes sense if `default` isn't also set.
+
+|checks
+|empty list
+|Additional checks to apply when loading a value; varies by `type`.
+|===
+
+The way `default` and `required` work are a little tricky because they can interfere with each other, but generally work in a logical way -- just don't use them at the same time!
+
+|===
+|default|required|Generated Type|Note
+
+|unspecified
+|unspecified (true)
+|Non-null type
+|Required with no default; if this key doesn't have a value at runtime, an exception will be thrown.
+
+|specified
+|unspecified (true)
+|Non-null type
+|Required with a default; if this key doesn't have a value at runtime, the default value will be used instead.
+
+|unspecified
+|false
+|Nullable type
+|Optional with no default; if this key doesn't have a value at runtime, null will be returned.
+
+|specified
+|false
+|?
+|This isn't a valid combination; why have a nullable type if it can never be null?
+
+|any
+|true
+|Non-null type
+|Behaves the same as if the `required: true` attribute was left off entirely, but authors can add it for clarity, if they want.
+|===
+
+== Examples
+
+[source,toml]
+----
+package = "com.company.app"
+class = "GeneratedConfig"
+
+[port] # required int "port" that defaults to 8080
+type = "int"
+default = 8080
+
+[username] # required string "username" that must be provided at runtime
+type = "str"
+
+[apiKey] # optional string "apiKey" that may be omitted at runtime
+type = "str"
+required = false
+
+[admin.users] # required list of strings in the "admin.users" object that defaults to listOf("me@", "you@")
+type = "list<str>"
+default = "me@,you@"
+----
