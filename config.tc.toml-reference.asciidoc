@@ -2,8 +2,7 @@ A basic config.tc.toml file looks like this:
 
 [source,toml]
 ----
-package = "com.company.app"
-class = "GeneratedConfig"
+class = "com.company.app.GeneratedConfig"
 
 [port]
 type = "int"
@@ -19,13 +18,9 @@ These options go at the top of the file and aren't scoped to any particular conf
 |===
 |Option|Default Value|Note
 
-|package
-|_Required_
-|This is the Java package namespace that the class will be generated in.
-
 |class
 |_Required_
-|This is the name of the generated class.
+|This is the fully-qualified name of the generated class, e.g. `com.example.MyConfig`.
 
 |description
 |_None_
@@ -138,8 +133,7 @@ The way `default` and `required` work are a little tricky because they can inter
 
 [source,toml]
 ----
-package = "com.company.app"
-class = "GeneratedConfig"
+class = "com.company.app.GeneratedConfig"
 
 [port] # required int "port" that defaults to 8080
 type = "int"
