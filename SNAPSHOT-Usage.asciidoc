@@ -1,0 +1,39 @@
+The Gradle plugin available from the Gradle Plugin portal works for the main published versions of TypedConfig, but there's one small caveat: the Gradle Plugin Portal doesn't support Maven snapshots, so if you want the bleeding edge releases, you're out of luck.
+
+Not quite! The SNAPSHOT versions of the Gradle plugin, along with the rest of TypedConfig, are published to the Sonatype snapshot repositories. This document outlines how to use it.
+
+First, you need to update your `settings.gradle` file. Here's how to do that, assuming .kts syntax:
+
+.settings.gradle.kts
+[source,kotlin]
+----
+pluginManagement {
+    repositories {
+        maven {
+            url = uri("https://s01.oss.sonatype.org/content/repositories/snapshots/")
+        }
+        gradlePluginPortal()
+    }
+}
+----
+
+This tells Gradle to check the usual Gradle Plugin portal for plugins first, and to fall back to the Sonatype snapshots repository.
+
+The same repository also needs to be added for the regular, non-plugin dependencies:
+
+.build.gradle.kts
+[source,kotlin]
+----
+repositories {
+    mavenCentral()
+    maven {
+        url = uri("https://s01.oss.sonatype.org/content/repositories/snapshots/")
+    }
+}
+----
+
+Similarly, this configures Gradle to look for regular dependencies in Maven Central and then to fall back to the Sonatype snapshot repository.
+
+You can learn more about declaring custom repositories, as well as find the Groovy syntax for doing so, on the official https://docs.gradle.org/current/userguide/declaring_repositories.html#sec:declaring_multiple_repositories[Gradle docs].
+
+Finally, you can see which snapshot versions are available by browsing to the snapshot in the repository, link:https://s01.oss.sonatype.org/content/repositories/snapshots/dev/madetobuild/typedconfig/runtime/[here].
